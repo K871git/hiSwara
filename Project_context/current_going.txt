@@ -1,0 +1,297 @@
+================================================================
+hiSwara — DAY 1 PROGRESS & STEPS
+Date: November 30, 2026
+Goal: Both frontend + backend servers running and talking to each other
+================================================================
+
+WHAT WE ARE BUILDING TODAY
+---------------------------
+- Frontend: Expo app (React Native Web) → runs in Chrome browser
+- Backend: Node.js + Express server → runs on port 5000
+- End goal: Expo app makes an API call to Express → shows response in browser
+
+TECH STACK CONFIRMED
+---------------------
+Frontend  : Expo + React Native Web (TypeScript)
+Backend   : Node.js + Express (TypeScript)
+Database  : PostgreSQL (already installed)
+AI/LLM    : Python — MVP 2 only (not today)
+
+WHY NODE.JS INSTEAD OF PYTHON?
+--------------------------------
+Corporate firewall (FortiGuard) blocks PyPI (Python package registry).
+npm is not blocked. Node.js already installed. Same language (TypeScript)
+for both frontend and backend = faster development.
+
+================================================================
+DAY 1 — STEP BY STEP
+================================================================
+
+----------------------------------------------------------------
+STEP 1 — FRONTEND SETUP (DONE ✅)
+----------------------------------------------------------------
+WHAT: Initialize the Expo app inside frontend/ folder
+WHY: This is our mobile app that runs in Chrome browser for now
+
+Command ran:
+  cd frontend
+  npx create-expo-app@latest . --template blank-typescript
+
+Result: Expo app created inside frontend/ folder directly (no nested folder)
+
+----------------------------------------------------------------
+STEP 2 — BACKEND PACKAGES INSTALLED (DONE ✅)
+----------------------------------------------------------------
+WHAT: Install all Node.js packages needed for the backend
+WHY: Express = server framework, pg = PostgreSQL connection,
+     cors = allow frontend to talk to backend, dotenv = read .env secrets,
+     typescript tools = write TypeScript code
+
+Commands ran:
+  cd backend
+  npm init -y
+  npm install express pg dotenv cors
+  npm install -D typescript ts-node @types/express @types/pg @types/node @types/cors nodemon
+  npx tsc --init
+
+----------------------------------------------------------------
+STEP 3 — GITIGNORE FILES CREATED (DONE ✅)
+----------------------------------------------------------------
+WHAT: Tell git to ignore node_modules and other generated files
+WHY: node_modules has 2000+ files — never commit these, they are
+     auto-generated and can always be reinstalled with npm install
+
+Files created:
+  .gitignore              (root level — covers everything)
+  backend/.gitignore      (backend specific)
+  frontend/.gitignore     (auto-created by Expo)
+
+----------------------------------------------------------------
+STEP 4 — BACKEND FOLDER STRUCTURE CREATED (DONE ✅)
+----------------------------------------------------------------
+WHAT: Create organized folders inside backend/src/
+WHY: Keep code clean and separated by responsibility
+
+Structure created:
+  backend/
+  ├── src/
+  │   ├── routes/        → API route definitions
+  │   ├── controllers/   → Business logic
+  │   ├── middleware/    → Auth checks, error handling
+  │   ├── db/            → Database connection
+  │   └── index.ts       → Entry point (server starts here)
+  ├── .env               → Secret config (passwords, ports)
+  ├── package.json       → Project dependencies
+  └── tsconfig.json      → TypeScript configuration
+
+Command ran:
+  mkdir src src\routes src\controllers src\middleware src\db
+
+----------------------------------------------------------------
+STEP 5 — CREATE CORE BACKEND FILES (DO THIS NOW)
+----------------------------------------------------------------
+
+--- FILE 1: backend/tsconfig.json ---
+WHAT: Tells TypeScript how to compile your code
+WHY: We write TypeScript, Node.js runs JavaScript — tsc converts it
+
+Replace entire content with:
+
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  }
+}
+
+--- FILE 2: backend/package.json ---
+WHAT: Project config + run scripts
+WHY: "npm run dev" will start the server with auto-restart on file save
+
+Replace entire content with:
+
+{
+  "name": "hiswara-backend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "nodemon --exec ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^4.18.0",
+    "pg": "^8.11.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.13",
+    "@types/express": "^4.17.17",
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.10.0",
+    "nodemon": "^3.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  }
+}
+
+--- FILE 3: backend/src/index.ts (CREATE NEW FILE) ---
+WHAT: The main server file — Express starts here
+WHY: This is where the server boots up, listens on port 5000,
+     and defines the /health test route
+
+Content:
+
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(cors());
+app.use(express.json());
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'hiSwara backend is running' });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+--- FILE 4: backend/.env (CREATE NEW FILE) ---
+WHAT: Secret configuration — never commit this to git
+WHY: Keeps passwords and config out of your code
+
+Content (replace YOUR_PASSWORD with your actual PostgreSQL password):
+
+PORT=5000
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/hiswara
+
+----------------------------------------------------------------
+STEP 6 — CREATE POSTGRESQL DATABASE (DO THIS NOW)
+----------------------------------------------------------------
+WHAT: Create the hiswara database in PostgreSQL
+WHY: Our app needs a database to store users, vocabulary, etc.
+
+Open pgAdmin or psql and run:
+
+  CREATE DATABASE hiswara;
+
+----------------------------------------------------------------
+STEP 7 — RUN THE BACKEND (DO THIS AFTER STEP 5 + 6)
+----------------------------------------------------------------
+WHAT: Start the Express server
+WHY: Verify backend is working before connecting frontend
+
+In terminal, inside backend/ folder:
+
+  npm run dev
+
+Expected output:
+  Server running on port 5000
+
+Then open browser and go to:
+  http://localhost:5000/health
+
+You should see:
+  { "status": "hiSwara backend is running" }
+
+If you see that — BACKEND IS WORKING ✅
+
+----------------------------------------------------------------
+STEP 8 — CONNECT FRONTEND TO BACKEND (DO THIS AFTER STEP 7)
+----------------------------------------------------------------
+WHAT: Make the Expo app call the backend API
+WHY: Verify full end-to-end connection works
+
+Open frontend/App.tsx and replace entire content with:
+
+import { useEffect, useState } from 'react';
+import { Text, View, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [status, setStatus] = useState('Connecting...');
+
+  useEffect(() => {
+    fetch('http://localhost:5000/health')
+      .then(res => res.json())
+      .then(data => setStatus(data.status))
+      .catch(() => setStatus('Backend not reachable'));
+  }, []);
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>hiSwara</Text>
+      <Text style={styles.status}>{status}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    marginBottom: 16,
+  },
+  status: {
+    fontSize: 16,
+    color: '#555',
+  },
+});
+
+Then in a NEW terminal, inside frontend/ folder run:
+
+  npx expo start --web
+
+Browser will open automatically. You should see:
+  hiSwara
+  hiSwara backend is running
+
+If you see that — DAY 1 IS COMPLETE ✅
+
+================================================================
+DAY 1 COMPLETION CHECKLIST
+================================================================
+
+[ ] Step 1  — Expo frontend initialized
+[ ] Step 2  — Backend packages installed
+[ ] Step 3  — .gitignore files created
+[ ] Step 4  — Backend folder structure created
+[ ] Step 5  — Core backend files created (tsconfig, package.json, index.ts, .env)
+[ ] Step 6  — PostgreSQL hiswara database created
+[ ] Step 7  — Backend server running on port 5000
+[ ] Step 8  — Frontend shows "hiSwara backend is running" in browser
+
+================================================================
+WHAT COMES NEXT (DAY 2 — Dec 1)
+================================================================
+- Connect backend to PostgreSQL database
+- Create users table
+- Build Register + Login API (POST /auth/register, POST /auth/login)
+- Build Register + Login screens in Expo
+- JWT token auth — user stays logged in
+
+================================================================
+NOTES
+================================================================
+- Run backend and frontend in SEPARATE terminal tabs simultaneously
+- Backend runs on: http://localhost:5000
+- Frontend runs on: http://localhost:8081 (Expo default)
+- Never commit .env file — it has your database password
+- Always ask Claude before changing database schema or big decisions
+================================================================

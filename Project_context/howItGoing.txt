@@ -1,1 +1,8 @@
 npx create-expo-app@latest . --template blank-typescriptZ
+
+nodejs backend 
+
+npm init -y
+npm install express pg dotenv cors
+npm install -D typescript ts-node @types/express @types/pg @types/node @types/cors nodemon
+npx tsc --init
