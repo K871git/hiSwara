@@ -1,7 +1,7 @@
 # hiSwara — MVP 1 Plan
 **Deadline:** December 5, 2026  
 **Start Date:** November 30, 2026  
-**Platform:** Expo Web (Chrome browser) + FastAPI + PostgreSQL  
+**Platform:** Expo Web (Chrome browser) + Node.js + Express + PostgreSQL  
 **Status:** IN PROGRESS
 
 ---
@@ -32,14 +32,14 @@ Voice will come in MVP 2 when we move to Android emulator/device.
 ### Day 1 — Nov 30 (Today) — PROJECT SETUP
 **Goal:** Both servers running, connected, hello world end-to-end.
 
-- [ ] Initialize Expo project (frontend/)
-- [ ] Initialize FastAPI project (backend/)
-- [ ] Connect FastAPI to PostgreSQL
+- [ ] Initialize Expo project (frontend/) ✅ Done
+- [ ] Initialize Node.js + Express project (backend/)
+- [ ] Connect Express to PostgreSQL
 - [ ] Create base folder structure for all modules
-- [ ] Test: API call from browser Expo app to FastAPI → response shown on screen
+- [ ] Test: API call from browser Expo app to Express → response shown on screen
 - [ ] Commit working setup
 
-**End of day check:** Browser shows data fetched from FastAPI.
+**End of day check:** Browser shows data fetched from Express API.
 
 ---
 
@@ -162,10 +162,11 @@ Voice will come in MVP 2 when we move to Android emulator/device.
 | Layer | Choice | Reason |
 |-------|--------|--------|
 | Frontend | Expo (React Native Web) | Fast dev, browser preview |
-| Backend | Python FastAPI | Async, clean, fast to build |
-| Database | PostgreSQL | Already installed |
-| Auth | JWT (python-jose) | Simple, stateless |
-| LLM | TBD — decide Day 1 | Need API key |
+| Backend | Node.js + Express + TypeScript | Already installed, npm works, same language as frontend |
+| Database | PostgreSQL (pg package) | Already installed |
+| Auth | JWT (jsonwebtoken) | Simple, stateless |
+| Validation | Zod | TypeScript-first, replaces Pydantic |
+| LLM | TBD — MVP 2 | Python used only here for AI_LLM module |
 | Styling | NativeWind or StyleSheet | TBD |
 
 ---
