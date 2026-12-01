@@ -1,0 +1,5 @@
+# express is lightweight web framework to create API's and write backend routes
+# unlike other frameworks, where they come with predefined dir's, express give developer freedom to let developer create the structure by himself
+
+express have no predefined structure but typical request goes from this :
+request->middleware->routes->controller->model->response

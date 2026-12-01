@@ -1,3 +1,5 @@
+postgress : myPostgress (-pass)
+
 npx create-expo-app@latest . --template blank-typescriptZ
 
 nodejs backend 
