@@ -8,3 +8,20 @@ npm init -y
 npm install express pg dotenv cors
 npm install -D typescript ts-node @types/express @types/pg @types/node @types/cors nodemon
 npx tsc --init
+
+
+npm install bcryptjs jsonwebtoken -> installing the bcryptjs and jsonwebtoken
+
+
+---- 
+issue solving commands 
+
+backend --
+-- npm uninstall ts-node
+-- npm install -D tsx
+
+
+frontend --
+
+npx expo install react-dom react-native-web
+
