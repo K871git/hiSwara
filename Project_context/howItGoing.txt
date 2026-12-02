@@ -1,4 +1,6 @@
 postgress : myPostgress (-pass)
+"C:\Program Files\PostgreSQL\19\bin\psql.exe" -h localhost -p 5432 -U postgres -- connecting with postgress by CLI
+\! cls -> for clear screen
 
 npx create-expo-app@latest . --template blank-typescriptZ
 
@@ -11,6 +13,8 @@ npx tsc --init
 
 
 npm install bcryptjs jsonwebtoken -> installing the bcryptjs and jsonwebtoken
+
+
 
 
 ---- 
