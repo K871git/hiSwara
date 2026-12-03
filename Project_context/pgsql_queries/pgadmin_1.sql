@@ -19,6 +19,7 @@ FROM information_schema.tables
 WHERE table_schema = 'hiswara'
 ORDER BY table_schema, table_name;
 
-
 #find current DB
 select current_database();
+SELECT column_name FROM information_schema.columns WHERE table_name = 'users';
+alter table users RENAME COLUMN password_had to password_hash;

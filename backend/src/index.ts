@@ -4,6 +4,8 @@ import cors from "cors";
 import dotenv from "dotenv";
 import pool from "./db";
 
+import authRoutes from "../src/routes/auth";
+
 dotenv.config();
 
 const app = express();
@@ -32,3 +34,5 @@ app.get("/health", async (req, res) => {
 app.listen(PORT, () => {
   console.log(`hiSwara backend is running on http://localhost:${PORT}`);
 });
+
+app.use("/auth", authRoutes);
