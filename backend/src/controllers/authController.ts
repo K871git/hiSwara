@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import pool from "../db";
+import { json } from "node:stream/consumers";
 
 const JWT_SECRET = process.env.JWT_SECRET || "hiswara-secret";
 
@@ -44,10 +45,34 @@ export const register = async (req: Request, res: Response) => {
 };
 
 // login method
-export const login = (req: Request, res: Response) => {
-    const {email, password}=req.body;
+export const login = async (req: Request, res: Response) => {
+  const { email, password } = req.body;
 
-    if(!email || !password){
-        
+  if (!email || !password) {
+    res.json(401).json({ message: 'Email or Password required..!' });
+    return;
+  }
+
+  // implement with try and catch
+  try {
+    const result = await pool.query(`SELECT * from users where email=$1`, [email]);
+    if (result.rows.length < 0) {
+      res.status(401).json({ message: 'Invalid email or password..!' });
+      return;
     }
+
+    const user = result.rows[0];
+    const valid = await bcrypt.compare(password, user.password_hash);
+    if (!valid) {
+      res.status(401).json({ message: 'Invalid email or password' });
+      return;
+    }
+    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
+    res.json({ token, user: { id: user.id, email: user.email, name: user.name } });
+
+  } catch (err) {
+    console.log("Server Error :", err);
+    res.status(500).json({ message: "Server error..!" });
+
+  }
 };
