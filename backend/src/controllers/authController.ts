@@ -14,6 +14,7 @@ export const register = async (req: Request, res: Response) => {
     res
       .status(400)
       .json({ message: "Name, email and password are required..!" });
+      return;
   }
 
   try {
@@ -28,7 +29,7 @@ export const register = async (req: Request, res: Response) => {
     const password_hash = await bcrypt.hash(password, 10);
 
     const result = await pool.query(
-      `INSERT INTO users (name, email, password, native_language) VALUES($1, $2, $3, $4) RETURNING id, name, email, native_language`,
+      `INSERT INTO users (name, email, password_hash, native_language) VALUES($1, $2, $3, $4) RETURNING id, name, email, native_language`,
       [name, email, password, native_language],
     );
 
@@ -56,7 +57,7 @@ export const login = async (req: Request, res: Response) => {
   // implement with try and catch
   try {
     const result = await pool.query(`SELECT * from users where email=$1`, [email]);
-    if (result.rows.length < 0) {
+    if (result.rows.length === 0) {
       res.status(401).json({ message: 'Invalid email or password..!' });
       return;
     }
@@ -73,6 +74,5 @@ export const login = async (req: Request, res: Response) => {
   } catch (err) {
     console.log("Server Error :", err);
     res.status(500).json({ message: "Server error..!" });
-
   }
 };
