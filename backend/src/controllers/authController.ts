@@ -30,7 +30,7 @@ export const register = async (req: Request, res: Response) => {
 
     const result = await pool.query(
       `INSERT INTO users (name, email, password_hash, native_language) VALUES($1, $2, $3, $4) RETURNING id, name, email, native_language`,
-      [name, email, password, native_language],
+      [name, email, password_hash, native_language],
     );
 
     const user = result.rows[0];

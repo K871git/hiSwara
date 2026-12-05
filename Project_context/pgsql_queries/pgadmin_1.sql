@@ -23,3 +23,6 @@ ORDER BY table_schema, table_name;
 select current_database();
 SELECT column_name FROM information_schema.columns WHERE table_name = 'users';
 alter table users RENAME COLUMN password_had to password_hash;
+
+select * from users;
+TRUNCATE users;
