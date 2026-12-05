@@ -1,0 +1,22 @@
+{
+
+    "Ragister API": {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoia2lzaG9yQHRlc3QuY29tIiwiaWF0IjoxNzk2NDYwNTc3LCJleHAiOjE3OTcwNjUzNzd9.-DkLTI0CLoaLdXyLY84bu9mI9wDNwwGxgaV9NvL9L-0",
+        "user": {
+            "id": 2,
+            "name": "Kishor",
+            "email": "kishor@test.com",
+            "native_language": "marathi"
+        }
+    },
+
+
+    "Login API": {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoia2lzaG9yQHRlc3QuY29tIiwiaWF0IjoxNzk2NDYxNDI5LCJleHAiOjE3OTcwNjYyMjl9.6fpEwoezQMq4Kv5LdJdsFPd-hDvNaB50A1udsGwPwbA",
+        "user": {
+            "id": 2,
+            "email": "kishor@test.com",
+            "name": "Kishor"
+        }
+    }
+}
