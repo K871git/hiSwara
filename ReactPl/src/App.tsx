@@ -1,12 +1,18 @@
-import { useState } from "react";
 import "./App.css";
-import MyCard from "./clear_concepts/MyCard";
+import Box from "./clear_concepts/Box";
+import MyProps from "./clear_concepts/MyProps";
+import { Counter } from "./clear_concepts/LetsH";
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
     <>
-      <MyCard></MyCard>
+      {/* 
+    // Children prop testing
+    <Box>
+      <h2>This is H2 heading</h2>
+      <p>This is passing from App() to the Box component</p>
+      <p>This is passing from App() to the Box component</p>
+    </Box> */}
+    <Counter></Counter>
     </>
   );
 }
