@@ -1,7 +1,10 @@
 # React Fundamentals — hiSwara Dev Reference
 
-> JSX already done. This file starts from TSX and builds up to production-ready React Native code.
-> Each concept: theory → BTS → code you can test → then next.
+> Each concept has TWO versions:
+> 🌐 React Web — test this in Vite playground
+> 📱 React Native — use this in hiSwara (Expo)
+> 
+> Concepts (hooks, state, props, fetch) are IDENTICAL. Only tags differ.
 
 ---
 
@@ -11,42 +14,53 @@
 |---|---|---|
 | File | `.jsx` | `.tsx` |
 | Language | JavaScript | TypeScript |
-| Props checked | ❌ at runtime | ✅ at compile time |
-| Errors caught | when app runs | before app runs |
+| Props checked | ❌ runtime | ✅ compile time |
 
-**BTS difference:**
 ```tsx
-// TSX — TypeScript knows `name` must be a string
-function Greeting({ name }: { name: string }) {
-  return <Text>{name}</Text>
-}
+// TSX — TypeScript catches wrong prop types BEFORE compile
+function Greeting({ name }: { name: string }) { ... }
 
-<Greeting name={42} />  // ❌ TS error BEFORE compile — wrong type
-<Greeting name="Kishor" />  // ✅ 
+<Greeting name={42} />    // ❌ TS error — number not string
+<Greeting name="Kishor" /> // ✅
 ```
 
-```jsx
-// JSX — no type check
-function Greeting({ name }) {
-  return <Text>{name}</Text>
-}
-
-<Greeting name={42} />  // ✅ no error, breaks silently at runtime
-```
-
-**Rule:** Always use `.tsx` in hiSwara. Catch bugs at compile, not production.
-
-**Laravel analogy:** JSX = raw PHP with no type hints. TSX = PHP 8 with strict types on.
+**Laravel analogy:** JSX = PHP no type hints. TSX = PHP 8 strict types.
 
 ---
 
-## 2. Components — The Building Block
+## 2. Components
 
-**What:** A component is a function that returns UI.  
-**BTS:** React calls your function, gets back JSX, converts to `createElement()` calls, renders to screen.
+**What:** A function that returns UI. React calls it, gets JSX, renders to screen.
 
+---
+
+### 🌐 React Web (Vite)
 ```tsx
-// Simplest component
+function MyCard() {
+  return (
+    <div style={{ padding: 20, backgroundColor: '#F5F5FF', borderRadius: 12 }}>
+      <p style={{ fontSize: 18, fontWeight: 'bold' }}>hiSwara</p>
+      <p style={{ color: '#888' }}>Learn English in Marathi</p>
+    </div>
+  )
+}
+
+function App() {
+  return (
+    <div>
+      <MyCard />
+      <MyCard />
+    </div>
+  )
+}
+
+export default App
+```
+
+### 📱 React Native (hiSwara)
+```tsx
+import { View, Text } from 'react-native'
+
 function MyCard() {
   return (
     <View style={{ padding: 20, backgroundColor: '#F5F5FF', borderRadius: 12 }}>
@@ -56,47 +70,79 @@ function MyCard() {
   )
 }
 
-// Use it like an HTML tag
 function App() {
   return (
     <View>
       <MyCard />
-      <MyCard />  {/* reuse = same component, two instances */}
+      <MyCard />
     </View>
   )
 }
 ```
 
+---
+
 **BTS — what React does in memory:**
 ```
-App()         → createElement(View, null, [MyCard, MyCard])
-MyCard()      → createElement(View, {...}, [Text, Text])
-MyCard()      → createElement(View, {...}, [Text, Text])
-              → Virtual DOM tree built
-              → Diff against previous tree
-              → Only changed nodes update real screen
+App()    → createElement(div/View, null, [MyCard, MyCard])
+MyCard() → createElement(div/View, {...}, [p/Text, p/Text])
+MyCard() → createElement(div/View, {...}, [p/Text, p/Text])
+         → Virtual DOM tree built
+         → Diff against previous tree
+         → Only changed nodes update on screen
 ```
 
 **Rules:**
-- Function name MUST start with uppercase: `MyCard` ✅  `myCard` ❌
-- Must return exactly ONE root element (wrap in `<View>` or `<>`)
-- Pure function — same input = same output every call
-
-**Test this:** Create a component, use it twice, change the text — see both update from one place.
+- Name MUST be uppercase: `MyCard` ✅  `myCard` ❌
+- Must return exactly ONE root element
+- Pure function — same input = same output
 
 ---
 
-## 3. Props — Passing Data Into Components
+## 3. Props
 
-**What:** Props = parameters you pass into a component. Like function arguments.  
-**Laravel analogy:** Blade `@include('card', ['name' => $name])` → props do the same.
+**What:** Data passed into a component. Like function arguments.  
+**Laravel analogy:** Blade `@include('card', ['title' => $title])`
 
+---
+
+### 🌐 React Web (Vite)
 ```tsx
-// Define what props this component accepts
 type CardProps = {
   title: string
   subtitle: string
-  color?: string   // ? means optional
+  color?: string
+}
+
+function InfoCard({ title, subtitle, color = '#4F46E5' }: CardProps) {
+  return (
+    <div style={{ padding: 16, borderLeft: `4px solid ${color}` }}>
+      <p style={{ fontSize: 16, fontWeight: 600 }}>{title}</p>
+      <p style={{ color: '#888' }}>{subtitle}</p>
+    </div>
+  )
+}
+
+function App() {
+  return (
+    <div style={{ padding: 24 }}>
+      <InfoCard title="Daily Word" subtitle="Coming Day 3" />
+      <InfoCard title="AI Practice" subtitle="Coming Day 5" color="#10B981" />
+    </div>
+  )
+}
+
+export default App
+```
+
+### 📱 React Native (hiSwara)
+```tsx
+import { View, Text } from 'react-native'
+
+type CardProps = {
+  title: string
+  subtitle: string
+  color?: string
 }
 
 function InfoCard({ title, subtitle, color = '#4F46E5' }: CardProps) {
@@ -107,52 +153,83 @@ function InfoCard({ title, subtitle, color = '#4F46E5' }: CardProps) {
     </View>
   )
 }
-
-// Using it — pass data like HTML attributes
-function App() {
-  return (
-    <View style={{ padding: 24 }}>
-      <InfoCard title="Daily Word" subtitle="Coming Day 3" />
-      <InfoCard title="AI Practice" subtitle="Coming Day 5" color="#10B981" />
-    </View>
-  )
-}
-```
-
-**BTS — props are read-only:**
-```
-Parent renders → passes props object → Child receives it → Child CANNOT modify props
-If child needs to change something → it uses STATE (next concept)
-```
-
-**Key rules:**
-- Props flow ONE WAY: parent → child. Never child → parent directly.
-- Never mutate props inside a component.
-- `children` is a special prop — it's what you put BETWEEN the tags:
-
-```tsx
-function Box({ children }: { children: React.ReactNode }) {
-  return <View style={{ padding: 16, backgroundColor: '#F5F5FF' }}>{children}</View>
-}
-
-<Box>
-  <Text>Anything here becomes `children` prop</Text>
-</Box>
 ```
 
 ---
 
-## 4. useState — Local Memory of a Component
+**BTS — props are read-only:**
+```
+Parent renders → passes props → Child receives → Child CANNOT modify props
+If child needs to change something → use STATE (next concept)
+Props flow ONE WAY: parent → child. Never reverse.
+```
 
-**What:** A variable that React watches. When it changes → component re-renders automatically.  
-**BTS:** React stores state values in a hidden array tied to the component instance. `useState` returns [current value, setter function].
+**`children` prop — what's between the tags:**
 
+### 🌐 React Web
+```tsx
+function Box({ children }: { children: React.ReactNode }) {
+  return <div style={{ padding: 16, backgroundColor: '#F5F5FF' }}>{children}</div>
+}
+
+<Box>
+  <p>Anything here becomes children prop</p>
+</Box>
+```
+
+### 📱 React Native
+```tsx
+function Box({ children }: { children: React.ReactNode }) {
+  return <View style={{ padding: 16, backgroundColor: '#F5F5FF' }}>{children}</View>
+}
+```
+
+---
+
+## 4. useState
+
+**What:** A variable React watches. When it changes → component re-renders.
+
+---
+
+### 🌐 React Web (Vite)
+```tsx
+import { useState } from 'react'
+
+function Counter() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <div style={{ textAlign: 'center', padding: 32 }}>
+      <p style={{ fontSize: 48, fontWeight: 'bold' }}>{count}</p>
+
+      <button
+        onClick={() => setCount(count + 1)}
+        style={{ backgroundColor: '#4F46E5', color: '#fff', padding: '12px 24px', borderRadius: 10, border: 'none', cursor: 'pointer', marginRight: 8 }}
+      >
+        Tap me
+      </button>
+
+      <button
+        onClick={() => setCount(0)}
+        style={{ padding: '12px 24px', borderRadius: 10, border: '1px solid #ddd', cursor: 'pointer' }}
+      >
+        Reset
+      </button>
+    </div>
+  )
+}
+
+export default Counter
+```
+
+### 📱 React Native (hiSwara)
 ```tsx
 import { useState } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 
 function Counter() {
-  const [count, setCount] = useState(0)   // initial value = 0
+  const [count, setCount] = useState(0)
 
   return (
     <View style={{ alignItems: 'center', padding: 32 }}>
@@ -162,7 +239,7 @@ function Counter() {
         onPress={() => setCount(count + 1)}
         style={{ backgroundColor: '#4F46E5', padding: 16, borderRadius: 10, marginTop: 16 }}
       >
-        <Text style={{ color: '#fff', fontSize: 16 }}>Tap me</Text>
+        <Text style={{ color: '#fff' }}>Tap me</Text>
       </TouchableOpacity>
 
       <TouchableOpacity onPress={() => setCount(0)} style={{ marginTop: 12 }}>
@@ -173,38 +250,57 @@ function Counter() {
 }
 ```
 
+---
+
 **BTS — what happens on `setCount(count + 1)`:**
 ```
-1. setCount called with new value
-2. React schedules a re-render of Counter()
-3. Counter() runs AGAIN from top
-4. useState(0) returns [1, setCount] this time (React remembers)
+1. setCount called
+2. React schedules re-render
+3. Counter() runs again from top
+4. useState returns [1, setCount] this time
 5. JSX re-renders with count = 1
-6. Virtual DOM diff → only the Text node updates on screen
+6. Virtual DOM diff → only the number updates on screen
 ```
 
-**WRONG — never mutate state directly:**
+**WRONG — never mutate directly:**
 ```tsx
-count = count + 1      // ❌ React doesn't know this changed, no re-render
-setCount(count + 1)    // ✅ React knows, re-renders
+count = count + 1      // ❌ React doesn't know, no re-render
+setCount(count + 1)    // ✅
 ```
-
-**Multiple state variables:**
-```tsx
-const [name, setName] = useState('')
-const [loading, setLoading] = useState(false)
-const [error, setError] = useState<string | null>(null)
-```
-
-**Laravel analogy:** Like a reactive variable — when it changes, the view auto-refreshes. Similar to Livewire's `$this->count++` triggering a re-render.
 
 ---
 
-## 5. useEffect — Run Code at the Right Time
+## 5. useEffect
 
-**What:** Runs side-effect code AFTER the component renders. Used for: API calls, timers, reading storage.  
-**Laravel analogy:** Like a controller's `boot()` or middleware that runs after the route hits.
+**What:** Runs code AFTER component renders. For: API calls, storage reads, timers.
 
+---
+
+### 🌐 React Web (Vite)
+```tsx
+import { useState, useEffect } from 'react'
+
+function UserGreeting() {
+  const [user, setUser] = useState<string | null>(null)
+
+  useEffect(() => {
+    // runs AFTER first render
+    setTimeout(() => {
+      setUser('Kishor')   // triggers re-render
+    }, 1000)
+  }, [])  // [] = run once on mount
+
+  return (
+    <div style={{ padding: 32, fontSize: 24 }}>
+      {user ? `नमस्कार, ${user}` : 'Loading...'}
+    </div>
+  )
+}
+
+export default UserGreeting
+```
+
+### 📱 React Native (hiSwara)
 ```tsx
 import { useState, useEffect } from 'react'
 import { View, Text } from 'react-native'
@@ -213,15 +309,10 @@ function UserGreeting() {
   const [user, setUser] = useState<string | null>(null)
 
   useEffect(() => {
-    // This runs AFTER the component first renders
-    console.log('Component is on screen now')
-
-    // Simulate fetching user name
     setTimeout(() => {
-      setUser('Kishor')   // triggers re-render with name
+      setUser('Kishor')
     }, 1000)
-
-  }, [])  // ← the dependency array — [] means: run ONCE on mount
+  }, [])
 
   return (
     <View style={{ padding: 32 }}>
@@ -233,38 +324,20 @@ function UserGreeting() {
 }
 ```
 
-**The dependency array `[]` — 3 patterns:**
+---
 
+**3 dependency patterns:**
 ```tsx
-useEffect(() => {
-  // runs on EVERY render (dangerous, usually wrong)
-})
-
-useEffect(() => {
-  // runs ONCE — only when component mounts (most common)
-}, [])
-
-useEffect(() => {
-  // runs when `userId` changes
-}, [userId])
+useEffect(() => { })          // every render (dangerous)
+useEffect(() => { }, [])      // once on mount (most common)
+useEffect(() => { }, [userId]) // when userId changes
 ```
 
-**BTS — render order:**
-```
-1. Component function runs → JSX returned → screen updates
-2. THEN useEffect runs
-3. If useEffect calls setState → component re-renders again
-4. useEffect runs again only if dependencies changed
-```
-
-**Cleanup — stop timers/subscriptions when component unmounts:**
+**Cleanup:**
 ```tsx
 useEffect(() => {
   const timer = setInterval(() => console.log('tick'), 1000)
-  
-  return () => {
-    clearInterval(timer)   // runs when component leaves screen
-  }
+  return () => clearInterval(timer)   // runs when component unmounts
 }, [])
 ```
 
@@ -272,129 +345,132 @@ useEffect(() => {
 
 ## 6. Event Handling
 
-**What:** Responding to user actions — taps, text input, scroll.
+---
 
+### 🌐 React Web (Vite)
 ```tsx
 import { useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity } from 'react-native'
 
 function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
   const handleSubmit = () => {
-    // validate before API call
-    if (!email || !password) {
-      console.log('Fields empty')
-      return
-    }
+    if (!email || !password) { console.log('Empty fields'); return }
     console.log('Submitting:', email)
   }
+
+  return (
+    <div style={{ padding: 24, maxWidth: 400 }}>
+      <input
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="Email"
+        type="email"
+        style={{ display: 'block', width: '100%', padding: 12, marginBottom: 12, borderRadius: 8, border: '1px solid #ddd' }}
+      />
+      <input
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        placeholder="Password"
+        type="password"
+        style={{ display: 'block', width: '100%', padding: 12, marginBottom: 20, borderRadius: 8, border: '1px solid #ddd' }}
+      />
+      <button
+        onClick={handleSubmit}
+        style={{ width: '100%', backgroundColor: '#4F46E5', color: '#fff', padding: 14, borderRadius: 10, border: 'none', cursor: 'pointer' }}
+      >
+        Login
+      </button>
+    </div>
+  )
+}
+
+export default LoginForm
+```
+
+### 📱 React Native (hiSwara)
+```tsx
+import { useState } from 'react'
+import { View, TextInput, TouchableOpacity, Text } from 'react-native'
+
+function LoginForm() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
 
   return (
     <View style={{ padding: 24 }}>
       <TextInput
         value={email}
-        onChangeText={setEmail}         // fires on every keystroke
+        onChangeText={setEmail}         // ← difference: no e.target.value
         placeholder="Email"
         keyboardType="email-address"
         autoCapitalize="none"
-        style={{ borderWidth: 1, borderColor: '#ddd', padding: 12, borderRadius: 8, marginBottom: 12 }}
       />
       <TextInput
         value={password}
         onChangeText={setPassword}
         placeholder="Password"
-        secureTextEntry                  // hides characters
-        style={{ borderWidth: 1, borderColor: '#ddd', padding: 12, borderRadius: 8, marginBottom: 20 }}
+        secureTextEntry
       />
-      <TouchableOpacity
-        onPress={handleSubmit}
-        style={{ backgroundColor: '#4F46E5', padding: 16, borderRadius: 10, alignItems: 'center' }}
-      >
-        <Text style={{ color: '#fff', fontWeight: '600' }}>Login</Text>
+      <TouchableOpacity onPress={handleSubmit}>
+        <Text>Login</Text>
       </TouchableOpacity>
     </View>
   )
 }
 ```
 
-**Key events:**
-| Event | Used on | When fires |
-|---|---|---|
-| `onPress` | TouchableOpacity | tap/click |
-| `onChangeText` | TextInput | every keystroke |
-| `onFocus` | TextInput | field focused |
-| `onBlur` | TextInput | field unfocused |
-| `onSubmitEditing` | TextInput | keyboard "Done" |
+---
+
+**Key difference — input event:**
+```
+Web:    onChange={(e) => setEmail(e.target.value)}   ← event object
+Native: onChangeText={setEmail}                       ← direct string value
+```
 
 ---
 
 ## 7. Conditional Rendering
 
-**What:** Show/hide UI based on state.  
-**BTS:** JSX is just JavaScript — you can use ternary operators and `&&` directly inside.
+**Same in both Web and Native — only tags differ.**
 
+### 🌐 React Web (Vite)
 ```tsx
-function StatusBadge({ loading, error, success }: {
-  loading: boolean
-  error: string | null
-  success: boolean
-}) {
+function StatusBadge({ loading, error }: { loading: boolean; error: string | null }) {
   return (
-    <View style={{ padding: 16 }}>
+    <div style={{ padding: 16 }}>
 
-      {/* Pattern 1: Ternary — show one or the other */}
-      {loading ? (
-        <Text style={{ color: '#888' }}>Loading...</Text>
-      ) : (
-        <Text style={{ color: '#1a1a1a' }}>Ready</Text>
-      )}
+      {/* Ternary — one or the other */}
+      {loading ? <p>Loading...</p> : <p>Ready</p>}
 
-      {/* Pattern 2: && — show only if condition is true */}
-      {error && (
-        <Text style={{ color: '#EF4444', marginTop: 8 }}>{error}</Text>
-      )}
+      {/* && — show only if true */}
+      {error && <p style={{ color: 'red' }}>{error}</p>}
 
-      {/* Pattern 3: Early return — entire screen conditional */}
-      {success && (
-        <Text style={{ color: '#10B981', marginTop: 8 }}>Done!</Text>
-      )}
-
-    </View>
+    </div>
   )
+}
+
+export default function App() {
+  return <StatusBadge loading={false} error="Something went wrong" />
 }
 ```
 
-**Common hiSwara pattern — loading state on a button:**
+### 📱 React Native (hiSwara)
 ```tsx
-<TouchableOpacity
-  onPress={handleLogin}
-  disabled={loading}
-  style={[styles.btn, loading && { opacity: 0.6 }]}
->
-  {loading
-    ? <ActivityIndicator color="#fff" />
-    : <Text style={styles.btnText}>Login</Text>
-  }
-</TouchableOpacity>
+import { View, Text, ActivityIndicator } from 'react-native'
+
+{loading ? <ActivityIndicator color="#4F46E5" /> : <Text>Ready</Text>}
+{error && <Text style={{ color: '#EF4444' }}>{error}</Text>}
 ```
 
 ---
 
-## 8. Lists — FlatList
+## 8. Lists
 
-**What:** Render a list of items efficiently. FlatList only renders what's visible — virtualized.  
-**Laravel analogy:** Like `@foreach` in Blade but optimized — not all items in DOM at once.
-
+### 🌐 React Web (Vite)
 ```tsx
-import { FlatList, View, Text } from 'react-native'
-
-type Word = {
-  id: string
-  english: string
-  marathi: string
-}
+type Word = { id: string; english: string; marathi: string }
 
 const words: Word[] = [
   { id: '1', english: 'Hello', marathi: 'नमस्कार' },
@@ -404,37 +480,53 @@ const words: Word[] = [
 
 function WordList() {
   return (
-    <FlatList
-      data={words}
-      keyExtractor={(item) => item.id}      // unique key per item
-      renderItem={({ item }) => (           // what each row looks like
-        <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#eee' }}>
-          <Text style={{ fontSize: 18, fontWeight: '600' }}>{item.english}</Text>
-          <Text style={{ color: '#888' }}>{item.marathi}</Text>
-        </View>
-      )}
-    />
+    <div>
+      {words.map((item) => (
+        <div key={item.id} style={{ padding: 16, borderBottom: '1px solid #eee' }}>
+          <p style={{ fontSize: 18, fontWeight: 600 }}>{item.english}</p>
+          <p style={{ color: '#888' }}>{item.marathi}</p>
+        </div>
+      ))}
+    </div>
   )
 }
+
+export default WordList
 ```
 
-**Key rule:** Always provide `keyExtractor`. React uses keys to track which items changed in the Virtual DOM. Without it → full re-render every time.
+### 📱 React Native (hiSwara)
+```tsx
+import { FlatList, View, Text } from 'react-native'
+
+<FlatList
+  data={words}
+  keyExtractor={(item) => item.id}
+  renderItem={({ item }) => (
+    <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#eee' }}>
+      <Text style={{ fontSize: 18, fontWeight: '600' }}>{item.english}</Text>
+      <Text style={{ color: '#888' }}>{item.marathi}</Text>
+    </View>
+  )}
+/>
+```
+
+**Key difference:**
+```
+Web:    words.map() inside JSX
+Native: FlatList with data + renderItem props (virtualized — only renders visible items)
+```
 
 ---
 
-## 9. API Call Pattern (fetch + useState + useEffect)
+## 9. API Call Pattern
 
-**What:** The real pattern used in every hiSwara screen.
+**Logic identical. Tags differ.**
 
+### 🌐 React Web (Vite)
 ```tsx
 import { useState, useEffect } from 'react'
-import { View, Text, ActivityIndicator } from 'react-native'
 
-type User = {
-  id: number
-  name: string
-  email: string
-}
+type User = { id: number; name: string; email: string }
 
 function ProfileScreen() {
   const [user, setUser] = useState<User | null>(null)
@@ -447,102 +539,99 @@ function ProfileScreen() {
         const res = await fetch('http://localhost:5000/auth/me', {
           headers: { Authorization: `Bearer YOUR_TOKEN_HERE` }
         })
-        if (!res.ok) throw new Error('Failed to fetch')
+        if (!res.ok) throw new Error('Failed')
         const data = await res.json()
         setUser(data.user)
-      } catch (err) {
+      } catch {
         setError('Could not load profile')
       } finally {
         setLoading(false)
       }
     }
-
     fetchUser()
-  }, [])   // runs once on mount
+  }, [])
 
-  if (loading) return <ActivityIndicator style={{ flex: 1 }} color="#4F46E5" />
-  if (error)   return <Text style={{ padding: 24, color: '#EF4444' }}>{error}</Text>
+  if (loading) return <p>Loading...</p>
+  if (error)   return <p style={{ color: 'red' }}>{error}</p>
 
   return (
-    <View style={{ padding: 24 }}>
-      <Text style={{ fontSize: 24, fontWeight: 'bold' }}>{user?.name}</Text>
-      <Text style={{ color: '#888' }}>{user?.email}</Text>
-    </View>
+    <div style={{ padding: 24 }}>
+      <h2>{user?.name}</h2>
+      <p style={{ color: '#888' }}>{user?.email}</p>
+    </div>
   )
 }
+
+export default ProfileScreen
 ```
 
-**The 3-state pattern — always use this for API calls:**
+### 📱 React Native (hiSwara)
+```tsx
+import { ActivityIndicator, View, Text } from 'react-native'
+
+// same useState + useEffect + fetch logic above ↑
+
+if (loading) return <ActivityIndicator style={{ flex: 1 }} color="#4F46E5" />
+if (error)   return <Text style={{ padding: 24, color: '#EF4444' }}>{error}</Text>
+
+return (
+  <View style={{ padding: 24 }}>
+    <Text style={{ fontSize: 24, fontWeight: 'bold' }}>{user?.name}</Text>
+    <Text style={{ color: '#888' }}>{user?.email}</Text>
+  </View>
+)
+```
+
+**The 3-state pattern — always:**
 ```
 loading: true   → show spinner
-error: string   → show error message  
+error: string   → show error
 data: T | null  → show content
 ```
 
 ---
 
-## 10. Navigation — How Screens Connect
+## 10. Navigation
 
-**What:** React Navigation = Laravel Router. Each screen = a route. Stack Navigator = browser history stack.  
-**BTS:** NavigationContainer holds a stack. Each `navigate()` call pushes a new screen onto the stack. `reset()` clears the stack (used after login — can't go "back" to login screen).
+**React Native only — no web equivalent in Vite.**
 
 ```tsx
-// Three navigation actions used in hiSwara:
+// Three actions used in hiSwara:
 
-// 1. Go to next screen (back button works)
-navigation.navigate('Register')
-
-// 2. Go back to previous screen
-navigation.goBack()
-
-// 3. Replace entire stack (login/logout — no back button)
-navigation.reset({
+navigation.navigate('Register')   // go forward (back button works)
+navigation.goBack()               // go back
+navigation.reset({                // clear stack (after login/logout)
   index: 0,
   routes: [{ name: 'Home' }]
 })
 ```
 
-**Stack structure for hiSwara:**
+**Stack:**
 ```
-Welcome
-  ↓ navigate('Register')
-Register
-  ↓ reset → Home          ← after successful register
-  
-Welcome
-  ↓ navigate('Login')
-Login
-  ↓ reset → Home          ← after successful login
-
-Home
-  ↓ reset → Welcome       ← after logout
-```
-
-**Why `navigation` prop works in screens:**
-When a screen is registered in `Stack.Navigator`, React Navigation automatically passes `navigation` and `route` as props. That's why you see `{ navigation }: any` in screen components — it's injected by the navigator, not by the parent.
-
----
-
-## Quick Concept Map
-
-```
-Component          = function that returns UI
-Props              = inputs to a component (read-only, parent → child)
-State (useState)   = component's own memory (triggers re-render when changed)
-Effect (useEffect) = run code after render (API calls, storage reads)
-Event handlers     = functions that run on user action (onPress, onChangeText)
-FlatList           = efficient list rendering
-Navigation         = stack of screens, push/pop/reset
+Welcome → navigate → Register → reset → Home
+Welcome → navigate → Login    → reset → Home
+Home    → logout   → reset    → Welcome
 ```
 
 ---
 
-## Test Playground Order
+## Tag Cheatsheet
 
-Before touching production files, test each concept in isolation:
-1. Make a `TestScreen.tsx` in `frontend/screens/`
-2. Add it to App.tsx navigator temporarily
-3. Test each concept above one by one
-4. Delete `TestScreen.tsx` when confident
+| Purpose | 🌐 Web | 📱 React Native |
+|---|---|---|
+| Container | `<div>` | `<View>` |
+| Text | `<p>`, `<h1>`, `<span>` | `<Text>` |
+| Button | `<button onClick>` | `<TouchableOpacity onPress>` |
+| Input | `<input onChange={e => set(e.target.value)}>` | `<TextInput onChangeText={set}>` |
+| List | `array.map()` | `<FlatList>` |
+| Spinner | custom CSS | `<ActivityIndicator>` |
+| Image | `<img src>` | `<Image source>` |
 
-**When you can do all 9 concepts above without looking at this file → you're ready for Step 10.**
+---
+
+## Practice Order
+
+1. Test Concepts 2–9 in **Vite** using web tags
+2. Each concept: type it yourself, don't copy-paste
+3. When comfortable → open hiSwara, swap tags using cheatsheet above
+4. **When all 9 feel natural → Step 10 of `current_going.md`**
