@@ -13,11 +13,3 @@ I will give you a topic or question. Explain it clearly and move on.
 
 Topic:
 ready?
-
-----
-i know the react is made for enable the faster UI changes and handle the issue of DOM manipulation instead of directly changing the dom element by js i describe the UI and its state 
-so i wanna know the basic flow of react app with how the even goes and how it happens
-for JSX and how it work bts
-each step in short but detailed with concept clear so once cycle were clear then it will be easy for me to understand right? so please go on
-dont stop until i see the change on the UI ok so it will easy to understand and easy for me to write code confidently 
-also give analogies as well
