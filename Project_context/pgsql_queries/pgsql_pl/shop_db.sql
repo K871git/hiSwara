@@ -1,4 +1,4 @@
--- Active: 1796118256746@@127.0.0.1@5432@shop_db
+-- Active: 1796118256746@@127.0.0.1@5432@shop_db@public
 CREATE DATABASE shop_db;
 
 CREATE table users (
@@ -89,8 +89,12 @@ select current_database();
 -- categories
 CREATE TABLE category (
     id BIGINT GENERATED ALWAYS as IDENTITY PRIMARY KEY,
-    name VARCHAR(100) NOT NULL
+    name VARCHAR(100) NOT NULL UNIQUE
 );
+-- adding the constraing for no duplicate category
+-- table must not contain duplicate value when ading unique constraint
+-- ALTER TABLE category ADD CONSTRAINT category_name_unique UNIQUE (name);
+
 
 -- products
 CREATE TABLE products (
