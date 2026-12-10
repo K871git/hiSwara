@@ -49,15 +49,14 @@ SELECT name, price FROM products ORDER BY price DESC LIMIT 3;
 -- MySQL
 SELECT name, price FROM products ORDER BY id LIMIT 3 OFFSET 3;
 
--- PostgreSQL (identical)
+-- PostgreSQL (identical — LIMIT/OFFSET works the same)
 SELECT name, price FROM products ORDER BY id LIMIT 3 OFFSET 3;
 
--- PostgreSQL shorthand (unique syntax)
-SELECT name, price FROM products ORDER BY id LIMIT 3 OFFSET 3;
--- same thing, PgSQL also accepts:
-SELECT name, price FROM products ORDER BY id FETCH FIRST 3 ROWS ONLY OFFSET 3;
+-- PostgreSQL also accepts SQL standard syntax (MySQL does NOT support this)
+SELECT name, price FROM products ORDER BY id OFFSET 3 ROWS FETCH FIRST 3 ROWS ONLY;
 ```
-> `FETCH FIRST n ROWS ONLY` is SQL standard — PgSQL supports it, MySQL doesn't.
+> `FETCH FIRST n ROWS ONLY` is ISO SQL standard — PgSQL supports both styles, MySQL only supports `LIMIT/OFFSET`.
+> **Order matters:** `OFFSET` comes before `FETCH FIRST` in standard syntax.
 > For pagination: page N = `OFFSET (N-1) * page_size LIMIT page_size`
 
 **Expected output:** T-Shirt, Sherlock Holmes, Atomic Habits
@@ -254,29 +253,32 @@ RETURNING id, customer_id, status, total;
 **Delete order_items that reference orders that no longer exist.**
 
 ```sql
--- MySQL
+-- MySQL (LEFT JOIN to find non-matching rows)
 DELETE oi FROM order_items oi
 LEFT JOIN orders o ON oi.order_id = o.id
 WHERE o.id IS NULL;
 
--- PostgreSQL (uses USING instead of JOIN)
-DELETE FROM order_items
-USING orders
-WHERE order_items.order_id = orders.id
-  AND orders.id IS NULL;
-
--- PostgreSQL (subquery approach — works in both)
+-- PostgreSQL — NOT IN subquery (works in both)
 DELETE FROM order_items
 WHERE order_id NOT IN (SELECT id FROM orders);
 
--- Safest pattern (NOT EXISTS)
+-- PostgreSQL — NOT EXISTS (safest, NULL-proof)
 DELETE FROM order_items
 WHERE NOT EXISTS (
     SELECT 1 FROM orders WHERE orders.id = order_items.order_id
 );
+
+-- PostgreSQL — with RETURNING (see what got deleted)
+DELETE FROM order_items
+WHERE NOT EXISTS (
+    SELECT 1 FROM orders WHERE orders.id = order_items.order_id
+)
+RETURNING *;
 ```
-> **Key difference:** MySQL uses `DELETE table FROM table JOIN`. PgSQL uses `DELETE FROM ... USING`.
-> `NOT EXISTS` pattern works in both — most portable and safe.
+> **Key difference:** MySQL uses `DELETE ... LEFT JOIN ... WHERE o.id IS NULL`. PgSQL has no LEFT JOIN in DELETE.
+> PgSQL has `DELETE ... USING` but it acts as INNER JOIN (matching rows only) — useless for finding orphans.
+> Use `NOT IN` or `NOT EXISTS` for orphan detection in PostgreSQL.
+> `NOT EXISTS` is safer than `NOT IN` — `NOT IN` returns 0 rows if subquery contains any NULL value.
 > Since we have `ON DELETE CASCADE` on our FK, PgSQL handles this automatically — this is for tables without CASCADE.
 
 ---
