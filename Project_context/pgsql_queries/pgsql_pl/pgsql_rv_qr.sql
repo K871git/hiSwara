@@ -106,15 +106,63 @@ WHERE
     orders.customer_id = customers.id
     AND orders.status = 'pending';
 
-SELECT * from orders;
+SELECT * from order_items;
 
 -- DELETE
 -- DELETE FROM orders
 -- WHERE id = 6
 -- RETURNING id, customer_id, status, total;
 
-select oi.order_id, oi.quantity, oi.unit_price, o.status, o.total
-from order_items oi
-    JOIN orders o ON oi.order_id = o.id;
+-- select oi.order_id, oi.quantity, oi.unit_price, o.status, o.total
+-- from order_items oi
+--     JOIN orders o ON oi.order_id = o.id;
 
-select * from order_items where order_id IN (select id from orders);
+-- DELETE FROM order_items WHERE order_id NOT IN ( SELECT id FROM orders );
+
+-- DELETE FROM order_items WHERE NOT EXISTS (
+--     select 1 from orders where orders.id=order_items.order_id
+-- ) RETURNING *;
+
+-- -- DELETE FROM order_items; -- delete all records
+
+-- TRUNCATE table order_items RESTART IDENTITY;
+
+-- DDL commands
+-- ALTER TABLE customers ADD COLUMN phone VARCHAR(15);
+ALTER TABLE customers ADD phone VARCHAR(15);
+
+select
+    COLUMN_NAME,
+    data_type,
+    is_nullable,
+    column_default
+from information_schema.columns
+WHERE
+    table_name = 'customers'
+ORDER BY ordinal_position;
+
+ALTER TABLE customers drop column if exists phone;
+
+alter Table customers RENAME COLUMN name to full_name;
+
+alter Table customers RENAME COLUMN full_name to name;
+
+alter Table customers alter COLUMN email type VARCHAR(100);
+
+UPDATE products set price = 0 where id = 1;
+
+SELECT * from products;
+
+-- setting the constraint
+alter Table products add constraint chk_price check (price > 0);
+-- adding the constraint
+
+-- drop constraint
+ALTER Table products drop constraint chk_price;
+
+-- setting the NOT NULL
+ALTER TABLE products ALTER COLUMN price SET NOT NULL;
+
+-- dropping not null
+ALTER Table products alter column price DROP NOT NULL;
+
