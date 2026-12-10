@@ -1,11 +1,8 @@
--- Active: 1796118256746@@127.0.0.1@5432@shop_db
+-- Active: 1796118256746@@127.0.0.1@5432@shop_db@public
 CREATE DATABASE shop_db;
 
-
-CREATE table users(
+CREATE table users (
     rule_id BIGINT genrated always as identity primary key,
-
-    
 )
 
 /* Postgress Structure
@@ -35,8 +32,8 @@ CREATE FUNCTION add_numbers(a INT, b INT)
 RETURNS INT
 LANGUAGE SQL
 AS $$ 
-    SELECT a+b;
-    $$;
+SELECT a+b;
+$$;
 
 calling an functin :
 select add_numbers(23,34);
@@ -48,10 +45,10 @@ select add_numbers(23,34);
 CREATE PROCEDURE update_salary(emp_id INT)
 LANGUAGE SQL
 AS $$
-    UPDATE employee 
-    SET salary = salary + 5000
-    WHERE empid=emp_id;
-    $$;
+UPDATE employee 
+SET salary = salary + 5000
+WHERE empid=emp_id;
+$$;
 
 calling the procedure 
 CALL update_salary(126);
@@ -80,3 +77,74 @@ usage
 status emp_status
 
 */
+
+select current_schema();
+
+select SCHEMA_NAME
+from information_schema.schemata
+ORDER BY schema_name;
+
+select current_database();
+
+-- categories
+CREATE TABLE category (
+    id BIGINT GENERATED ALWAYS as IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+);
+-- adding the constraing for no duplicate category
+-- table must not contain duplicate value when ading unique constraint
+-- ALTER TABLE category ADD CONSTRAINT category_name_unique UNIQUE (name);
+
+
+-- products
+CREATE TABLE products (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    price NUMERIC(10, 2) NOT NULL,
+    category_id BIGINT,
+    CONSTRAINT fk_category_id FOREIGN KEY (category_id) REFERENCES category (id) ON DELETE set NULL
+);
+
+-- customers
+CREATE TABLE customers (
+    id BIGINT GENERATED ALWAYS as IDENTITY PRIMARY KEY,
+    name varchar(100) NOT NULL,
+    email VARCHAR(254) NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- creating the custom type for the
+CREATE TYPE order_status AS ENUM(
+    'pending','processing','shipped','delivered','cancelled'
+);
+
+-- orders
+CREATE TABLE orders (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id BIGINT,
+    status order_status NOT NULL DEFAULT 'pending',
+    total DECIMAL(10, 2) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    CONSTRAINT fk_customer_id FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE SET NULL
+);
+
+-- order_items
+CREATE TABLE order_items (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id BIGINT,
+    product_id BIGINT,
+    quantity INT NOT NULL,
+    unit_price NUMERIC(10, 2) NOT NULL,
+    CONSTRAINT fk_order_id FOREIGN KEY (order_id) REFERENCES orders (id) on DELETE CASCADE,
+    CONSTRAINT fk_product_id FOREIGN KEY (product_id) REFERENCES products (id) on delete RESTRICT,
+    CONSTRAINT chk_quantity CHECK (quantity > 0),
+    CONSTRAINT chk_unit_price CHECK (unit_price > 0)
+);
+-- ======================================= Information Schema Queries
+
+select table_name
+from information_schema.tables
+WHERE
+    table_schema = 'public'
+    AND table_type = 'BASE TABLE'
+ORDER BY table_name;
