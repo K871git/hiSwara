@@ -98,3 +98,9 @@ select COLUMN_NAME
 from information_schema.columns
 WHERE
     table_name = 'order_items';
+
+select * from products;
+
+select * from products where id = 4;
+
+select * from orders where id = 2;
