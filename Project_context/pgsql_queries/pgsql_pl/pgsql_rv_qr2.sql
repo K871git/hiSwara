@@ -33,3 +33,5 @@ SELECT COALESCE(NULL, NULL, 100);
 SELECT p.name, COALESCE(c.name, 'Uncategorized') AS category_name
 from products p
     left JOIN category c on p.category_id = c.id;
+
+-- PHASE 3 

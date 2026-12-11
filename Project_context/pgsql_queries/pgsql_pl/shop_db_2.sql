@@ -228,3 +228,31 @@ from information_schema.tables
 where
     table_schema = 'public'
     and table_type = 'BASE TABLE';
+
+
+
+-- inserting the null 
+
+INSERT INTO products (name, price, category_id) VALUES
+    ('Mystery Gadget',    19.99, NULL),
+    ('Unnamed Bundle',    49.99, NULL),
+    ('Sample Product',     9.99, NULL),
+    ('Clearance Item',     4.99, NULL),
+    ('Unclassified Tool', 14.99, NULL);
+
+INSERT INTO orders (customer_id, total, status) VALUES
+    (NULL, 59.99,  'pending'),
+    (NULL, 129.99, 'shipped'),
+    (NULL, 24.99,  'delivered'),
+    (NULL, 89.99,  'cancelled'),
+    (NULL, 44.99,  'processing');
+-- NULL product_id: item exists but product was removed
+INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES
+    (1, NULL, 1, 29.99),
+    (2, NULL, 2, 14.99),
+    (3, NULL, 1, 99.99);
+
+-- NULL order_id: item not yet assigned to an order (draft/cart)
+INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES
+    (NULL, 3, 1, 49.99),
+    (NULL, 5, 2, 20.99);
